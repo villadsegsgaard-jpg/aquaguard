@@ -1,0 +1,17 @@
+node_modules/
+.env
+backend/.env
+frontend/.env
+frontend/dist/
+data/alerts/*.png
+data/alerts/*.json
+data/false_alarms/*.png
+data/false_alarms/*.json
+data/heatmap.json
+data/events.json
+!data/alerts/.gitkeep
+!data/false_alarms/.gitkeep
+.DS_Store
+*.log
+backend/certs/
+test-data/
