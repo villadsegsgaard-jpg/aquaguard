@@ -6,13 +6,13 @@ einzelnen Schritte in Git gespeichert wurden. Dieses Repository wurde erst am
 Arbeitslog der Maturarbeit (`logs/arbeitslog.md`) und die Berichte in
 `reports/webapp/`.
 
-Arbeitsteilung: Pflichtenheft, Funktionswünsche, Tests im Browser und
+Arbeitsteilung: Konzept (Design, Funktionen, Funktionsweise), Funktionswünsche, Tests im Browser und
 Entscheidungen von Villads Egsgaard; Programmcode zu grossen Teilen von
 Claude Code nach diesen Vorgaben.
 
 ## 13.09.2026: Grundgerüst und erste Funktionen
 
-- Grundgerüst nach dem Pflichtenheft: Backend mit allen Schnittstellen und
+- Grundgerüst nach dem Konzept: Backend mit allen Schnittstellen und
   WebSocket, Frontend mit fünf Seiten (Live Monitor, Alert Log, Pool Map,
   Analytics, Settings).
 - Erster Testlauf im Browser. Drei Fehler gefunden und behoben, unter anderem:

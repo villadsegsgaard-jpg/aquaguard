@@ -10,8 +10,9 @@ Aufbau und Alarmlogik sind in Kapitel 5 der Arbeit beschrieben.
 Das Repository wurde am 15.12.2026 für die Abgabe angelegt. Entwickelt wurde
 die Anwendung vom 13.09. bis 09.11.2026; den Verlauf mit Daten beschreibt
 [ENTWICKLUNG.md](ENTWICKLUNG.md). Den Programmcode hat zu grossen Teilen das
-KI-Werkzeug Claude Code nach einem eigenen Pflichtenheft und laufenden
-Anweisungen erzeugt (siehe KI-Verzeichnis im Anhang der Arbeit).
+KI-Werkzeug Claude Code erzeugt, gesteuert durch ein von Villads Egsgaard
+verfasstes Konzept zu Design, Funktionen und Funktionsweise sowie seine
+laufenden Anweisungen (siehe KI-Verzeichnis im Anhang der Arbeit).
 
 ## Aufbau
 
@@ -65,4 +66,6 @@ npm run dev
   (3443) für die Smartphone-Seite. Das Zertifikat wird beim ersten Start mit
   `openssl` erzeugt und in `backend/certs/` abgelegt (nicht im Repository).
 - **Nicht enthalten:** Testbilder aus fremden Datensätzen, Alarmbilder aus
-  Tests, Zertifikate und Schlüssel.
+  Tests, das Hintergrundfoto der Pool Map, Zertifikate und Schlüssel. Das
+  Hintergrundfoto legt man in der Anwendung selbst fest (Live Monitor →
+  «Use for Heatmap»).
