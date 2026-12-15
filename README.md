@@ -1,88 +1,68 @@
 # AquaGuard
 
-KI-gestütztes Ertrinkungserkennungs-Dashboard — das Web-App-Produkt der Maturarbeit
-"Entwicklung und Evaluation eines KI-Modells zur Erkennung von Ertrinkungsgefahr in
-Hallenbädern". Live-Kamera-Feed → Roboflow-Inferenz → Alarm-Workflow → Alert-Log,
-Pool-Heatmap und Analytics.
+Web-Anwendung aus der Maturitätsarbeit «AquaGuard: KI-gestützte Erkennung von
+Ertrinkungsgefahr in Hallenbädern» (Villads Egsgaard, Kantonsschule Hohe
+Promenade, 2026). Sie wertet die Bilder einer Kamera mit einem
+Objekterkennungsmodell aus, zeigt die Erkennungen als Boxen an und schlägt
+Alarm, wenn dieselbe Person über mehrere Runden als `drowning` erkannt wird.
+Aufbau und Alarmlogik sind in Kapitel 5 der Arbeit beschrieben.
 
-## Setup
+Das Repository wurde am 15.12.2026 für die Abgabe angelegt. Entwickelt wurde
+die Anwendung vom 13.09. bis 09.11.2026; den Verlauf mit Daten beschreibt
+[ENTWICKLUNG.md](ENTWICKLUNG.md). Den Programmcode hat zu grossen Teilen das
+KI-Werkzeug Claude Code nach einem eigenen Pflichtenheft und laufenden
+Anweisungen erzeugt (siehe KI-Verzeichnis im Anhang der Arbeit).
+
+## Aufbau
+
+- `frontend/`: React-Oberfläche (Vite) mit fünf Seiten: Live Monitor,
+  Alert Log, Pool Map, Analytics, Settings.
+- `backend/`: Node.js-Server (Express, WebSocket). Leitet Bilder an das
+  Modell weiter, speichert Alarme, Alarmbilder und Einstellungen als Dateien
+  in `data/`. Der API-Schlüssel bleibt im Backend und gelangt nie in den
+  Browser.
+
+Bildquellen im Live Monitor: Webcam, Smartphone (über das lokale Netz),
+Bildschirmaufnahme, Videodatei, Bildfolge.
+
+## Starten
+
+Voraussetzung: Node.js.
 
 ```bash
-cd aquaguard
-npm run install:all      # installs backend/ and frontend/ dependencies
-```
-
-Copy the env template and fill in your Roboflow API key:
-
-```bash
+npm install                # Hilfspaket zum gemeinsamen Start
+npm run install:all        # Pakete für backend/ und frontend/
 cp backend/.env.example backend/.env
 ```
 
-Then edit `backend/.env`:
+In `backend/.env` den eigenen Roboflow-API-Schlüssel eintragen (oder später
+in den Settings). Für das Modell der Arbeit (Version 3, RF-DETR-large):
 
 ```
-ROBOFLOW_API_KEY=your_key_here
-ROBOFLOW_MODEL_ID=villads-matur-v1
-ROBOFLOW_MODEL_VERSION=1
-INFERENCE_INTERVAL_MS=2000
-CONFIDENCE_THRESHOLD=0.55
-PORT=3001
+ROBOFLOW_MODEL_ID=maturv3
+ROBOFLOW_MODEL_VERSION=2
+CONFIDENCE_THRESHOLD=0.40
 ```
 
-**Important:** the API key is read only by the backend (`process.env.ROBOFLOW_API_KEY`)
-and never sent to or stored in the browser. Don't put it in `frontend/`, and never
-commit `backend/.env` (it's already in `.gitignore`).
-
-- `ROBOFLOW_MODEL_ID` should match your Roboflow project. It currently points at
-  `villads-matur-v1` (Version 1, "Dataset-Matur-V1"). Update to Version 2
-  ("crowdtrainiert", `ROBOFLOW_MODEL_VERSION=2`) or the new Version 3
-  (RF-DETR-Large, once training completes and depending on which Roboflow account/
-  project it ends up under) as the underlying model improves — see the project's
-  `CLAUDE.md` and `reports/training/` for the current recommended model/version and
-  confidence threshold.
-
-## Run
+Dann:
 
 ```bash
 npm run dev
 ```
 
-Runs both servers concurrently (via the root `package.json` + `concurrently`):
-- Backend: `http://localhost:3001`
-- Frontend: `http://localhost:5173` (proxies `/api` and `/ws` to the backend, see
-  `frontend/vite.config.js`)
+- Frontend: http://localhost:5173
+- Backend: http://localhost:3001
 
-Or separately: `npm run dev:backend` / `npm run dev:frontend`.
+`backend/.env` darf nie ins Repository (steht in `.gitignore`).
 
-## Folder structure
+## Hinweise
 
-```
-aquaguard/
-  backend/           Express API + WebSocket push (routes/, lib/storage.js)
-  frontend/          Vite + React single-page app (src/)
-  data/
-    alerts/          One PNG screenshot + one metadata JSON per confirmed alert
-    false_alarms/    Screenshots + metadata for detections marked "False Alarm"
-    heatmap.json     All detection points (not just alerts) for the Pool Map page
-    events.json      Full event log (alerts, false alarms) backing Analytics
-```
-
-`data/alerts/` and `data/false_alarms/` are plain files on disk — no database.
-Both are directly zippable (Settings → "Export all data as ZIP") and the
-screenshots in `data/false_alarms/` in particular are meant to be uploaded back
-to Roboflow as negative examples for the next training round, closing the loop
-between real-world false positives and future retraining.
-
-## Notes
-
-- No external UI library — every component is built from the CSS design tokens
-  in `frontend/src/index.css` (Linear.app-inspired dark theme).
-- Charts use `chart.js` as a normal npm dependency (imported directly, not
-  loaded from a CDN `<script>` tag) to avoid load-order race conditions between
-  the CDN script and React's render.
-- The pool heatmap is a from-scratch Canvas 2D implementation
-  (`src/utils/heatmapUtils.js`), not the `heatmap.js` library.
-- Zone naming is unified across the app as `{shallow|center|deep}-{a|b}`
-  (`src/utils/zonemap.js`), displayed as e.g. "Deep end — Lane A".
-- The Settings page's Roboflow fields are read-only/informational: the actual
-  API key, model ID and version live only in `backend/.env`.
+- **Lokale Inferenz:** Statt der Roboflow-Cloud kann ein lokaler
+  Inferenzserver verwendet werden (`ROBOFLOW_API_URL=http://127.0.0.1:9001`).
+  Dessen Einrichtung liegt im Projektordner der Arbeit und ist nicht Teil
+  dieses Repositorys.
+- **Smartphone als Kamera:** Das Backend startet zusätzlich einen HTTPS-Port
+  (3443) für die Smartphone-Seite. Das Zertifikat wird beim ersten Start mit
+  `openssl` erzeugt und in `backend/certs/` abgelegt (nicht im Repository).
+- **Nicht enthalten:** Testbilder aus fremden Datensätzen, Alarmbilder aus
+  Tests, Zertifikate und Schlüssel.
